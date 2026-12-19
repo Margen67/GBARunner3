@@ -47,7 +47,6 @@ extern void ext_store32OamHandler(void);
 extern u16 memu_store16IoTable[];
 extern u16 memu_store32IoTable[];
 
-#define EXT_ITCM [[gnu::section(".itcm")]]
 
 // ------------------------------------------------------------------------------------------------
 // Background scroll
@@ -59,7 +58,7 @@ static inline u32 ext_adjustScroll(u32 value, s32 offset)
     return (value - offset) & 0x1FF;
 }
 
-EXT_ITCM void ext_store16Scroll(u32 address, u32 value)
+void ext_store16Scroll(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     *(u16*)&emu_ioRegisters[reg] = value;
@@ -68,7 +67,7 @@ EXT_ITCM void ext_store16Scroll(u32 address, u32 value)
     *(vu16*)address = ext_adjustScroll(value, offset);
 }
 
-EXT_ITCM void ext_store32Scroll(u32 address, u32 value)
+void ext_store32Scroll(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     *(u32*)&emu_ioRegisters[reg] = value;
@@ -101,7 +100,7 @@ static inline u32 ext_canRewriteRefs(void)
     return (emu_ioRegisters[GBA_REG_OFFS_DISPCNT] & 0x80) || EXT_REG_VCOUNT >= EXT_GBA_LCD_HEIGHT;
 }
 
-EXT_ITCM void ext_store16AffineMatrix(u32 address, u32 value)
+void ext_store16AffineMatrix(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     u32 bg = (reg >> 4) & 1;        // 0x20: BG2, 0x30: BG3
@@ -116,7 +115,7 @@ EXT_ITCM void ext_store16AffineMatrix(u32 address, u32 value)
     }
 }
 
-EXT_ITCM void ext_store32AffineMatrix(u32 address, u32 value)
+void ext_store32AffineMatrix(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     u32 bg = (reg >> 4) & 1;
@@ -132,7 +131,7 @@ EXT_ITCM void ext_store32AffineMatrix(u32 address, u32 value)
     }
 }
 
-EXT_ITCM void ext_store16AffineRef(u32 address, u32 value)
+void ext_store16AffineRef(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     u32 bg = (reg >> 4) & 1;        // 0x28 and 0x2C: BG2, 0x38 and 0x3C: BG3
@@ -148,7 +147,7 @@ EXT_ITCM void ext_store16AffineRef(u32 address, u32 value)
     ext_writeRef(bg, axis);
 }
 
-EXT_ITCM void ext_store32AffineRef(u32 address, u32 value)
+void ext_store32AffineRef(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     u32 bg = (reg >> 4) & 1;
@@ -193,14 +192,14 @@ static inline u32 ext_adjustWindow(u32 reg, u32 value)
     return (reg & 4) ? ext_adjustWindowV(value) : ext_adjustWindowH(value);
 }
 
-EXT_ITCM void ext_store16Window(u32 address, u32 value)
+void ext_store16Window(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     *(u16*)&emu_ioRegisters[reg] = value;
     *(vu16*)address = ext_adjustWindow(reg, value);
 }
 
-EXT_ITCM void ext_store32Window(u32 address, u32 value)
+void ext_store32Window(u32 address, u32 value)
 {
     u32 reg = address & 0xFF;
     *(u32*)&emu_ioRegisters[reg] = value;
@@ -224,12 +223,12 @@ static inline u32 ext_oamTransform16(u32 reg, u32 value, s32 direction)
     return value;
 }
 
-EXT_ITCM void ext_store16Oam(u32 address, u32 value)
+void ext_store16Oam(u32 address, u32 value)
 {
     *(vu16*)(0x07000000 | (address & 0x3FE)) = ext_oamTransform16(address & 6, value, 1);
 }
 
-EXT_ITCM void ext_store32Oam(u32 address, u32 value)
+void ext_store32Oam(u32 address, u32 value)
 {
     if (!(address & 4))
     {
@@ -238,14 +237,14 @@ EXT_ITCM void ext_store32Oam(u32 address, u32 value)
     *(vu32*)(0x07000000 | (address & 0x3FC)) = value;
 }
 
-EXT_ITCM u32 ext_load8Oam(u32 address)
+u32 ext_load8Oam(u32 address)
 {
     u32 aligned = address & 0x3FE;
     u32 value = ext_oamTransform16(aligned & 6, *(vu16*)(0x07000000 | aligned), -1);
     return (address & 1) ? (value >> 8) : (value & 0xFF);
 }
 
-EXT_ITCM u32 ext_load16Oam(u32 address)
+u32 ext_load16Oam(u32 address)
 {
     u32 aligned = address & 0x3FE;
     u32 value = ext_oamTransform16(aligned & 6, *(vu16*)(0x07000000 | aligned), -1);
@@ -255,7 +254,7 @@ EXT_ITCM u32 ext_load16Oam(u32 address)
     return value;
 }
 
-EXT_ITCM u32 ext_load32Oam(u32 address)
+u32 ext_load32Oam(u32 address)
 {
     u32 aligned = address & 0x3FC;
     u32 value = *(vu32*)(0x07000000 | aligned);
